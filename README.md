@@ -16,8 +16,8 @@ That copies `entry.png` to `/output/entry.png` (or `$MAKEFUN_OUTPUT_DIR/entry.pn
 
 ## Files
 
-- `main.py` — entrypoint: copies `entry.png` to the output directory.
-- `render.py` — draws the broadsheet from the 50 verified stories.
-- `entry.png` — the entry image, 1024x1024, under 1 MiB.
+- `main.py`: entrypoint, copies `entry.png` to the output directory.
+- `render.py`: draws the broadsheet from the 50 verified stories.
+- `entry.png`: the entry image, 1024x1024, under 1 MiB.
 
-Built for [make.fun](https://make.fun/bounty/news-image-20261129) — ref: news-image-20261129.
+Built for [make.fun](https://make.fun/bounty/news-image-20261129), ref: news-image-20261129.
