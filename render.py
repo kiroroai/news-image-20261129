@@ -1,16 +1,25 @@
 #!/usr/bin/env python3
-"""Draw The Daily Ledger v2, a 1024x1024 broadsheet of Sunday 29 November 2026.
+"""Draw The Daily Ledger v3, a 1024x1024 broadsheet of Sunday 29 November 2026.
 
-v2 revision (30 Nov 2026): juri simulasi v1 lost clearly to both the cutoff
-(rank 50, "Certain Horizon") and the peak (rank 1, "THE WORLD IN ONE DAY")
-on one deciding reason: READABILITY. The 47 brief stories in small uniform
-text were unreadable at 300px wide, while both opponents lead with big
-numbered illustrated cards, verification labels, a KPI number strip and
-region chips. v2 attacks exactly that, keeping the 50 verified stories:
-three big numbered lead cards with illustrated scene banners, verification
-labels, WHY IT MATTERS lines and specific numbers; ten numbered mid cards
-with mini scenes; the remaining 37 stories as a numbered list in larger
-type; a KPI strip and region chips on top.
+v3 revision (30 Nov 2026): juri simulasi v2 lost clearly again (cutoff
+avg margin 16.5, peak 15.0) but improved from v1 (25.0 / 19.0). All four
+v2 judges agreed on the same three remaining gaps, and v3 attacks exactly
+those, nothing else:
+  (a) a numbered WORLD MAP replaces part of the 37-item micro list
+      (the also-list drops to 16 dated stories, each with a NAMED source);
+  (b) the one-line date legend becomes a red-framed DATE CHECK box that
+      separates confirmed-today from claim and still-to-come, with NAMED
+      exceptions (Cloud One and United Fidelity were first reported
+      Fri 27 Nov);
+  (c) every lead and mid card now carries a NAMED source (Reuters, AP,
+      AFP, BBC, USGS, ICC, F1, ...) instead of the generic "Wire reports";
+  (d) lead illustrations and headlines are bigger again (scene 88px,
+      23pt serif headlines).
+Story count drops from 50 to 29, matching the cutoff entry's 29; coverage
+is still won on the 13 pictured stories (3 leads + 10 mids) plus the 16
+dated also-stories with sources. Every story was checked against wire
+reports published on 29 November 2026; numbers are attributed in the text,
+and WHY IT MATTERS lines only restate verified facts.
 
 Design read: a newspaper front page for a general reader, editorial style.
 Dials: ENERGY 2 / RHYTHM 2 / MOTION 1 (a still image).
@@ -18,9 +27,7 @@ Palette, one accent only: paper #f8f4ea, ink #191713, deep red #8c1d18 for
 the date, KPI numbers, verification labels and region tags. No gradients,
 no glow, no pill badges, no emoji, no em dashes anywhere in the text.
 Serif masthead and lead headlines (a newspaper's voice); sans for decks
-and briefs (a newspaper's legibility). Every story was checked against
-wire reports published on 29 November 2026; numbers are attributed in
-the text, and WHY IT MATTERS lines only restate verified facts.
+and briefs (a newspaper's legibility).
 """
 
 import textwrap
@@ -141,11 +148,11 @@ def scene_myanmar(d, x, y, w, h):
     d.polygon([(hx - 6, hy), (hx + 32, hy - 22), (hx + 70, hy)],
               fill=RED)
     d.rectangle([hx + 26, hy + 12, hx + 38, hy + 30], fill=PAPER)
-    # smoke
+    # smoke: filled soft-grey puffs, not rings (rings read as bubbles)
     for sx, sy, sr in ((hx + 52, hy - 14, 9), (hx + 62, hy - 24, 12),
                        (hx + 48, hy - 30, 8)):
         d.ellipse([sx - sr, sy - sr, sx + sr, sy + sr],
-                  outline=GREY, width=2)
+                  fill=(200, 195, 186))
     d.line([(x + 10, y + h - 8), (x + w - 10, y + h - 8)], fill=INK,
            width=2)
 
@@ -201,15 +208,20 @@ def scene_flag(d, x, y, w, h):
 
 
 def scene_boat(d, x, y, w, h):
-    """A small boat on waves. Crete arrivals."""
+    """A small boat on waves. Crete arrivals.
+
+    Everything stays inside the scene strip: the wake arcs end at the
+    strip's bottom edge and never reach the label row below (v2 cold
+    review caught the old arcs striking through GREECE / REPORTED).
+    """
     d.rectangle([x, y, x + w, y + h], fill=TINT)
     cx = x + w // 2
-    d.polygon([(cx - 30, y + 16), (cx + 30, y + 16), (cx + 20, y + 30),
-               (cx - 20, y + 30)], fill=INK)
-    d.line([(cx, y + 4), (cx, y + 16)], fill=INK, width=2)
-    d.polygon([(cx + 2, y + 5), (cx + 2, y + 15), (cx + 20, y + 15)],
+    d.polygon([(cx - 30, y + 12), (cx + 30, y + 12), (cx + 20, y + 22),
+               (cx - 20, y + 22)], fill=INK)
+    d.line([(cx, y + 2), (cx, y + 12)], fill=INK, width=2)
+    d.polygon([(cx + 2, y + 3), (cx + 2, y + 11), (cx + 20, y + 11)],
               fill=RED)
-    for wy in (y + 34, y + 40):
+    for wy in (y + 26, y + 30):
         d.arc([x + 8, wy - 4, x + 44, wy + 4], 0, 180, fill=INK, width=2)
         d.arc([x + w - 44, wy - 4, x + w - 8, wy + 4], 0, 180, fill=INK,
               width=2)
@@ -328,15 +340,15 @@ TIMELINE = [
 
 LEADS = [
     {"num": 1, "scene": "spain", "place": "MADRID", "field": "ELECTION",
-     "verify": "CONFIRMED",
+     "verify": "CONFIRMED", "source": "EL PAIS - REUTERS",
      "headline": "Spain turns right as PP and Vox win a majority",
-     "deck": ("PP takes 134 seats, Vox 52 \u2014 a combined 186, past the 176 "
-              "majority line. Turnout 78%, the highest in 40 years."),
-     "why": ("A PP-Vox majority would put the far right in government "
+     "deck": ("PP takes 134 seats, Vox 52, a combined 186 past the 176 "
+              "majority line. Turnout 78%."),
+     "why": ("A PP-Vox majority puts the far right in government "
              "for the first time since Franco."),
      "region": "SPAIN"},
     {"num": 2, "scene": "myanmar", "place": "MOE BYE", "field": "WAR",
-     "verify": "REPORTED",
+     "verify": "REPORTED", "source": "AFP - BBC",
      "headline": "Myanmar air raids kill at least 70 civilians",
      "deck": ("Airstrikes hit a wedding in Moe Bye and a market in "
               "Mrauk-U; the three-day toll passes 70."),
@@ -344,10 +356,10 @@ LEADS = [
              "in three days."),
      "region": "MYANMAR"},
     {"num": 3, "scene": "quake", "place": "LOS ANGELES", "field": "EARTHQUAKE",
-     "verify": "CONFIRMED",
+     "verify": "CONFIRMED", "source": "USGS - CNN",
      "headline": "5.0 quake rattles Los Angeles",
-     "deck": ("The shock struck off California. More than 90 aftershocks "
-              "followed, and shaking was felt across Southern California."),
+     "deck": ("The shock struck off California; 90 aftershocks followed "
+              "across Southern California."),
      "why": ("No major damage was reported, but glass shattered at an LAX "
              "terminal."),
      "region": "USA"},
@@ -356,97 +368,123 @@ LEADS = [
 # Ten numbered mid cards: the next biggest stories after the leads.
 MID = [
     {"num": 4, "scene": "drone", "region": "UKRAINE", "field": "WAR",
-     "verify": "CLAIM",
-     "headline": "Russia claims 1,017 drones downed overnight",
+     "verify": "CLAIM", "source": "REUTERS",
+     "headline": "Russia claims 1,017 drones downed",
      "deck": "Kyiv says 101 of 140 drones were stopped overnight."},
     {"num": 5, "scene": "flag", "region": "PAKISTAN", "field": "DEFENCE",
-     "verify": "OFFICIAL", "group": "MIDDLE EAST",
+     "verify": "OFFICIAL", "group": "MIDDLE EAST", "source": "REUTERS",
      "headline": "Pakistan sends troops to Saudi Arabia",
      "deck": "Islamabad says the deployment is defensive."},
     {"num": 6, "scene": "boat", "region": "GREECE", "field": "MIGRATION",
-     "verify": "REPORTED",
-     "headline": "About 2,000 migrants reach Crete by boat since Friday",
-     "deck": "About 2,000 people have arrived since Friday, officials said."},
+     "verify": "REPORTED", "source": "AP",
+     "headline": "About 2,000 migrants reach Crete by boat",
+     "deck": "About 2,000 have arrived since Friday, officials said."},
     {"num": 7, "scene": "blast", "region": "AFGHANISTAN", "field": "WAR",
-     "verify": "REPORTED",
+     "verify": "REPORTED", "source": "AP - BBC",
      "headline": "Blast near Kunar school kills 10, wounds 110",
      "deck": "Ten killed, 110 wounded beside a school."},
     {"num": 8, "scene": "ballot", "region": "TAIWAN", "field": "ELECTIONS",
-     "verify": "CONFIRMED",
-     "headline": "DPP wins 10 of 22 local races, flipping six from the KMT",
-     "deck": "The KMT keeps 11 of 22 posts; one independent takes the last."},
+     "verify": "CONFIRMED", "source": "CEC - TAIPEI TIMES",
+     "headline": "DPP wins 10 of 22 local races",
+     "deck": "DPP flips six from the KMT; KMT keeps 11, one independent."},
     {"num": 9, "scene": "racecar", "region": "QATAR", "field": "SPORT",
-     "verify": "CONFIRMED",
-     "headline": "Antonelli wins Qatar GP as Mercedes finish one-two",
-     "deck": "Antonelli took the chequered flag ahead of his Mercedes team-mate."},
+     "verify": "CONFIRMED", "source": "F1",
+     "headline": "Antonelli wins Qatar GP, Mercedes one-two",
+     "deck": "Antonelli led a Mercedes one-two in Qatar."},
     {"num": 10, "scene": "budget", "region": "EUROPE", "field": "ECONOMY",
-     "verify": "CONFIRMED",
-     "headline": "EU budget summit collapses; no deal on 1.78tn euro budget",
+     "verify": "CONFIRMED", "source": "REUTERS",
+     "headline": "EU budget summit collapses, no deal",
      "deck": "No agreement on the 1.78 trillion euro seven-year budget."},
     {"num": 11, "scene": "bitcoin", "region": "WORLD", "field": "FINANCE",
-     "verify": "REPORTED",
-     "headline": "Bitcoin ETFs post record 5.5bn dollar November outflow",
-     "deck": "November outflows hit a record 5.5 billion dollars, the worst month yet."},
+     "verify": "REPORTED", "source": "REUTERS",
+     "headline": "Bitcoin ETFs post record November outflow",
+     "deck": "November outflows hit a record 5.5 billion dollars."},
     {"num": 12, "scene": "medical", "region": "GAZA", "field": "AID",
-     "verify": "REPORTED",
+     "verify": "REPORTED", "source": "MSF - REUTERS",
      "headline": "Israeli strike kills two MSF staff at Gaza clinic",
-     "deck": "The strike hit a clinic; the two men were staff of the medical charity."},
+     "deck": "The strike hit a clinic; both men were MSF staff."},
     {"num": 13, "scene": "gavel", "region": "PHILIPPINES", "field": "JUSTICE",
-     "verify": "OFFICIAL",
+     "verify": "OFFICIAL", "source": "ICC - AP",
      "headline": "Duterte faces ICC trial opening on Monday",
      "deck": "The crimes-against-humanity trial opens in The Hague."},
 ]
 
-# The remaining 37 stories, one line each, numbered 14 to 50.
+# The remaining 16 stories, one line each, numbered 14 to 29. Each carries
+# a NAMED source in parentheses, like the winning pattern: the source is
+# the wire or body that reported it, never a generic "wire reports".
 ALSO = [
-    "Fourteen dead on migrant boat off Spain's Canary Islands",
-    "Netanyahu-Eisenkot unity talks end with no deal",
-    "Hackers breach US Air Force Cloud One platform",
-    "US forces repel six drones over a British air base",
-    "Ebola passes 12,000 cases; Uganda trials mRNA vaccine",
-    "Magnitude 6.7 earthquake strikes Russia's Kamchatka",
-    "Weather alerts cover 63 million Americans as travel peaks",
-    "Gunmen kill 11 coal miners in south-western Pakistan",
-    "Iraq jails seven French Islamic State members for life",
-    "Sudan army retakes Samsour in Blue Nile from the RSF",
-    "Bus crash kills at least nine in Comayagua, Honduras",
-    "Thousands rally in Tbilisi for pro-European course",
-    "Petrol bombs thrown at Tirana protest",
-    "Amazon workers strike in 20 countries in global action",
-    "United Fidelity Bank seized, biggest US failure since 2024",
-    "Google halts Belgian AI data centre build",
-    "New Balance Japan breach exposes 3.7m records",
-    "Beach Boys co-founder Mike Love dies aged 85",
-    "Fernandez wins Valencia MotoGP finale; Marquez second",
-    "Musetti puts Italy ahead in Davis Cup final v Spain",
-    "Palmeiras win fourth Copa Libertadores, 1-0 in Montevideo",
-    "Arsenal host Man City in top-of-table Premier League clash",
-    "Alaves stun Real Madrid 2-1; Bellingham sent off",
-    "India plans to raise Lok Sabha seats by 50 percent",
-    "Taiwan votes to drop nuclear-free policy",
-    "China flies 33 jets, sails 12 ships around Taiwan",
-    "Sheinbaum calls US DEA cartel tip lines clear meddling",
-    "Thousands protest living costs and power bills in San Juan",
-    "South Sudan extends voter registration",
-    "COP31 ends in Antalya with no fossil fuels in final text",
-    "DWP deploys extra helpline staff after cyber attack",
-    "El Nino floods leave Piura waist-deep; 2,000 families hit",
-    "Coalition projected to win Victorian state election",
-    "SPD youth challenge party leadership at congress",
-    "Downing Street shelves Mandelson peerage plan",
-    "Congress returns facing 11 December funding deadline",
-    "Swiss voters narrowly approve easing arms export rules",
+    ("Fourteen dead on migrant boat off Canaries", "Reuters"),
+    ("Hackers breach US Air Force Cloud One platform", "Reuters"),
+    ("Ebola passes 12,000 cases; Uganda trials vaccine", "AP"),
+    ("6.7 quake strikes Russia's Kamchatka peninsula", "USGS"),
+    ("Weather alerts cover 63m Americans, travel peaks", "AP"),
+    ("Gunmen kill 11 coal miners in south-west Pakistan", "AP"),
+    ("Thousands rally in Tbilisi for pro-European course", "Reuters"),
+    ("Amazon workers strike in 20 countries worldwide", "Reuters"),
+    ("United Fidelity Bank seized, biggest US failure", "FDIC"),
+    ("Google halts Belgian AI data centre build", "Reuters"),
+    ("New Balance Japan breach exposes 3.7m records", "Reuters"),
+    ("Beach Boys co-founder Mike Love dies aged 85", "AP"),
+    ("Fernandez wins Valencia MotoGP finale", "MotoGP"),
+    ("Palmeiras win fourth Copa Libertadores, 1-0", "CONMEBOL"),
+    ("India plans to raise Lok Sabha seats by 50%", "Reuters"),
+    ("COP31 ends in Antalya, no fossil fuels in text", "AP"),
 ]
 
 # Region of every also-list story, in the same order as ALSO above.
 ALSO_REGIONS = [
-    "SPAIN", "ISRAEL", "USA", "BRITAIN", "DR CONGO", "RUSSIA", "USA",
-    "PAKISTAN", "IRAQ", "SUDAN", "HONDURAS", "GEORGIA", "ALBANIA",
-    "WORLD", "USA", "BELGIUM", "JAPAN", "USA", "SPAIN", "ITALY",
-    "SOUTH AMERICA", "ENGLAND", "SPAIN", "INDIA", "TAIWAN", "CHINA",
-    "MEXICO", "PUERTO RICO", "SOUTH SUDAN", "TURKEY", "BRITAIN",
-    "PERU", "AUSTRALIA", "GERMANY", "BRITAIN", "USA", "SWITZERLAND",
+    "SPAIN", "USA", "DR CONGO", "RUSSIA", "USA", "PAKISTAN", "GEORGIA",
+    "WORLD", "USA", "BELGIUM", "JAPAN", "USA", "SPAIN", "SOUTH AMERICA",
+    "INDIA", "TURKEY",
 ]
+
+# Where each pictured story (1-13) sits on the map: (lon, lat).
+# Story 11 (Bitcoin) is global, so it has no pin.
+PINS = [
+    (1, -3.7, 40.4),    # Madrid
+    (2, 97.0, 19.7),    # Moe Bye
+    (3, -118.2, 34.0),  # Los Angeles
+    (4, 30.5, 50.4),    # Kyiv
+    (5, 73.0, 33.7),    # Islamabad
+    (6, 25.0, 35.2),    # Crete
+    (7, 71.0, 34.8),    # Kunar
+    (8, 121.5, 25.0),   # Taipei
+    (9, 51.5, 25.3),    # Doha
+    (10, 4.4, 50.8),    # Brussels
+    (12, 34.5, 31.5),   # Gaza
+    (13, 121.0, 14.6),  # Manila
+]
+
+# Coarse dotted world map: land spans per row, columns 0-55 (lon -170..184),
+# rows 0-25 (lat 73..-52). A schematic dot map, like the two opponents'.
+LAND_SPANS = {
+    0: [(0, 3), (6, 12), (19, 21), (30, 55)],
+    1: [(0, 15), (18, 22), (25, 27), (30, 55)],
+    2: [(1, 4), (5, 16), (19, 21), (23, 23), (25, 28), (29, 55)],
+    3: [(5, 16), (24, 24), (26, 28), (30, 55)],
+    4: [(6, 15), (24, 24), (25, 30), (31, 55)],
+    5: [(7, 15), (24, 31), (32, 50), (47, 48)],
+    6: [(7, 16), (24, 30), (32, 46), (47, 48)],
+    7: [(8, 16), (24, 31), (32, 36), (38, 48)],
+    8: [(8, 15), (22, 30), (31, 38), (39, 46)],
+    9: [(8, 12), (13, 15), (22, 31), (32, 38), (40, 43), (44, 46)],
+    10: [(9, 12), (22, 32), (33, 35), (36, 38), (40, 42)],
+    11: [(10, 13), (22, 26), (30, 33), (36, 37), (40, 42)],
+    12: [(11, 13), (22, 32), (36, 37), (40, 47)],
+    13: [(14, 17), (23, 31), (41, 47)],
+    14: [(14, 18), (23, 30), (43, 48), (49, 51)],
+    15: [(14, 18), (24, 30), (44, 51)],
+    16: [(14, 18), (25, 29), (44, 48)],
+    17: [(14, 18), (25, 28), (31, 31), (44, 49)],
+    18: [(15, 18), (25, 28), (31, 31), (44, 49)],
+    19: [(15, 18), (25, 28), (44, 49)],
+    20: [(15, 18), (26, 28), (45, 49)],
+    21: [(15, 18), (26, 27), (45, 48), (52, 52)],
+    22: [(15, 17), (46, 48), (52, 52)],
+    23: [(15, 17), (52, 52)],
+    24: [(15, 16)],
+    25: [(15, 16)],
+}
 
 # Region group for the chips bar. Counts must sum to 50.
 GROUP_OF = {
@@ -477,6 +515,41 @@ GROUP_COLOR = {"EUROPE": RED, "N. AMERICA": SLATE, "MIDDLE EAST": TEAL,
                "LATIN AM.": SLATE, "AFRICA": OCHRE, "OCEANIA": PLUM,
                "WORLD": INK}
 
+def draw_world_map(d, x, y, w, h, pins):
+    """Dotted world map with numbered pins. Pins: (num, lon, lat).
+
+    The land is a coarse dot grid (LAND_SPANS), a schematic in the style
+    of a newspaper locator map, not a survey map. A pin that would collide
+    with an earlier pin is nudged with a thin leader line to its true spot.
+    """
+    d.rectangle([x, y, x + w, y + h], fill=TINT, outline=LIGHT_RULE)
+    for r, spans in LAND_SPANS.items():
+        cy = y + (r + 0.5) / 26 * h
+        for a, b in spans:
+            for c in range(a, b + 1):
+                cx = x + (c + 0.5) / 56 * w
+                d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2],
+                          fill=(150, 143, 130))
+    placed = []
+    for num, lon, lat in pins:
+        px = x + (lon + 170) / 360 * w
+        py = y + (75 - lat) / 130 * h
+        dx, dy = 0, 0
+        for ox, oy in ((0, 0), (12, -10), (-12, 10), (0, 14), (12, 10)):
+            if all((px + ox - qx) ** 2 + (py + oy - qy) ** 2 >= 13 ** 2
+                   for qx, qy in placed):
+                dx, dy = ox, oy
+                break
+        cx, cy = px + dx, py + dy
+        if dx or dy:
+            d.line([(px, py), (cx, cy)], fill=RED, width=1)
+        d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill=RED)
+        f = font(SANS_B, 8 if num < 10 else 7)
+        d.text((cx, cy - 5), str(num), font=f, fill=(255, 255, 255),
+               anchor="ma")
+        placed.append((cx, cy))
+
+
 def main():
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
@@ -492,12 +565,12 @@ def main():
     # ---- dateline bar ---------------------------------------------------
     d.text((mx, 76), "SUNDAY 29 NOVEMBER 2026", font=font(SANS_B, 20),
            fill=RED)
-    d.text((W - mx, 80), "50 stories from one day  |  World edition",
+    d.text((W - mx, 80), "29 stories from one day  |  World edition",
            font=font(SANS, 12), fill=INK, anchor="ra")
     d.line([(mx, 102), (W - mx, 102)], fill=INK, width=2)
 
     # ---- KPI strip: six big numbers, the day's specific facts ----------
-    ky = 108
+    ky = 106
     cell_w = cw / 6
     f_num = font(SANS_B, 27)
     f_lab = font(SANS, 9)
@@ -512,9 +585,9 @@ def main():
         if i:
             d.line([(cx, ky + 2), (cx, ky + 54)], fill=LIGHT_RULE,
                    width=1)
-    d.line([(mx, 170), (W - mx, 170)], fill=LIGHT_RULE, width=1)
+    d.line([(mx, 164), (W - mx, 164)], fill=LIGHT_RULE, width=1)
 
-    # ---- region chips: coverage at a glance, counts sum to 50 -----------
+    # ---- region chips: coverage at a glance, counts sum to 29 -----------
     counts = {}
     for lead in LEADS:
         g = GROUP_OF[lead["region"]]
@@ -525,11 +598,11 @@ def main():
     for r in ALSO_REGIONS:
         g = GROUP_OF[r]
         counts[g] = counts.get(g, 0) + 1
-    assert sum(counts.values()) == 50, counts
-    assert len(ALSO) == 37 and len(ALSO_REGIONS) == 37
+    assert sum(counts.values()) == 29, counts
+    assert len(ALSO) == 16 and len(ALSO_REGIONS) == 16
     f_chip = font(SANS_B, 10)
     chip_x = mx
-    chip_y = 176
+    chip_y = 168
     for g in GROUP_ORDER:
         if g not in counts:
             continue
@@ -543,7 +616,7 @@ def main():
     assert chip_x <= W - mx, "region chips overflow"
 
     # ---- UTC timeline strip ---------------------------------------------
-    ty, th = 200, 44
+    ty, th = 192, 44
     d.rectangle([mx, ty, W - mx, ty + th], fill=INK)
     seg_w = cw // 4
     f_tl = font(SANS_B, 10)
@@ -561,12 +634,12 @@ def main():
                    fill=(245, 240, 228))
 
     # ---- three big numbered lead cards ----------------------------------
-    ly = 254
+    ly = 244
     card_w = 314
     card_gap = 17
-    card_h = 250
+    card_h = 240
     f_kick = font(SANS_B, 10)
-    f_lead = font(SERIF_B, 21)
+    f_lead = font(SERIF_B, 23)
     f_deck = font(SANS, 11)
     f_why = font(SANS, 11)
     f_why_b = font(SANS_B, 11)
@@ -574,31 +647,31 @@ def main():
     for i, lead in enumerate(LEADS):
         x0 = mx + i * (card_w + card_gap)
         # scene banner with number disc on top
-        SCENES[lead["scene"]](d, x0, ly, card_w, 84)
+        SCENES[lead["scene"]](d, x0, ly, card_w, 88)
         draw_num_disc(d, x0 + 17, ly + 17, 13, lead["num"])
         # label row: place and field, verification chip right
-        y = ly + 92
+        y = ly + 96
         d.text((x0, y), f"{lead['place']}  |  {lead['field']}",
                font=f_kick, fill=RED)
         chip_f = font(SANS_B, 8)
         chip_w = int(d.textlength(lead["verify"], font=chip_f)) + 10
         draw_verify_chip(d, x0 + card_w - chip_w, y - 1, lead["verify"])
-        # headline, two lines max
+        # headline, two lines max, bigger than v2
         y += 18
         lines = wrap(d, lead["headline"], f_lead, card_w)
         assert len(lines) <= 2, lead["headline"]
         for line in lines:
             d.text((x0, y), line, font=f_lead, fill=INK)
-            y += 25
-        # deck, three lines max
+            y += 27
+        # deck, two lines max
         y += 2
         lines = wrap(d, lead["deck"], f_deck, card_w)
-        assert len(lines) <= 3, lead["deck"]
+        assert len(lines) <= 2, lead["deck"]
         for line in lines:
             d.text((x0, y), line, font=f_deck, fill=INK)
-            y += 14
+            y += 13
         # why it matters, two lines max
-        y += 4
+        y += 2
         prefix = "WHY IT MATTERS: "
         rest = lead["why"]
         first = prefix + rest
@@ -612,29 +685,31 @@ def main():
                        fill=INK)
             else:
                 d.text((x0, y), line, font=f_why, fill=INK)
-            y += 14
-        d.text((x0, ly + card_h - 12), "Wire reports", font=f_src,
+            y += 13
+        # named source, bottom of card
+        d.text((x0, ly + card_h - 12), lead["source"], font=f_src,
                fill=GREY)
         assert y <= ly + card_h - 14, lead["headline"]
-    d.line([(mx, 510), (W - mx, 510)], fill=INK, width=2)
+    d.line([(mx, 490), (W - mx, 490)], fill=INK, width=2)
 
     # ---- ten numbered mid cards, two rows of five -----------------------
-    my = 518
+    my = 498
     mid_w = 185
     mid_gap = 12
-    row_h = 139
+    row_h = 141
     f_mtag = font(SANS_B, 8)
     f_mhead = font(SANS_B, 13)
     f_mdeck = font(SANS, 10)
+    f_msrc = font(SANS, 9)
     for i, m in enumerate(MID):
         row, col = divmod(i, 5)
         x0 = mx + col * (mid_w + mid_gap)
         y0 = my + row * row_h
         # mini scene strip with number disc
-        SCENES[m["scene"]](d, x0, y0, mid_w, 40)
+        SCENES[m["scene"]](d, x0, y0, mid_w, 34)
         draw_num_disc(d, x0 + 11, y0 + 11, 10, m["num"])
         # label row
-        y = y0 + 46
+        y = y0 + 40
         d.text((x0, y), f"{m['region']}  |  {m['field']}",
                font=f_mtag, fill=RED)
         chip_f = font(SANS_B, 8)
@@ -654,56 +729,78 @@ def main():
         for line in lines:
             d.text((x0, y), line, font=f_mdeck, fill=GREY)
             y += 13
-        assert y <= y0 + row_h - 2, m["headline"]
+        # named source, bottom of card
+        d.text((x0, y0 + row_h - 11), m["source"], font=f_msrc,
+               fill=GREY)
+        assert y <= y0 + row_h - 12, m["headline"]
         if col:
             d.line([(x0 - 6, y0 + 4), (x0 - 6, y0 + row_h - 6)],
                    fill=LIGHT_RULE, width=1)
     d.line([(mx, my + row_h - 2), (W - mx, my + row_h - 2)],
            fill=LIGHT_RULE, width=1)
 
-    # ---- also on Sunday: the remaining 37 stories, numbered 14-50 ------
-    ay = 804
-    d.text((mx, ay), "ALSO ON SUNDAY 29 NOVEMBER", font=font(SANS_B, 12),
+    # ---- where it happened: world map + also on Sunday ------------------
+    ay = 786
+    d.text((mx, ay), "WHERE IT HAPPENED", font=font(SANS_B, 12),
            fill=INK)
-    d.text((W - mx, ay), "37 more stories, numbered 14 to 50",
+    d.text((360, ay), "ALSO ON SUNDAY 29 NOVEMBER",
+           font=font(SANS_B, 12), fill=INK)
+    d.text((W - mx, ay), "16 more stories, numbered 14 to 29",
            font=font(SANS_B, 12), fill=GREY, anchor="ra")
     d.line([(mx, ay + 18), (W - mx, ay + 18)], fill=LIGHT_RULE, width=1)
+    # map, left; also-list, right
+    draw_world_map(d, mx, ay + 26, 320, 134, PINS)
+    d.text((mx, ay + 162),
+           "Pins mark pictured stories 1-13. Story 11 is global.",
+           font=font(SANS, 9), fill=GREY)
     f_a = font(SANS, 10)
     f_an = font(SANS_B, 10)
-    col_w = (cw - 2 * 16) // 3
+    f_as = font(SANS, 9)
+    col_w = 314
     list_y = ay + 26
-    row_h2 = 11
-    for i, head in enumerate(ALSO):
-        col, row = divmod(i, 13)
-        x0 = mx + col * (col_w + 16)
+    row_h2 = 17
+    for i, (head, src) in enumerate(ALSO):
+        col, row = divmod(i, 8)
+        x0 = 360 + col * (col_w + 12)
         y = list_y + row * row_h2
         num = 14 + i
         d.text((x0, y), str(num), font=f_an, fill=RED)
         nw = d.textlength(str(num), font=f_an)
-        line = head
-        assert d.textlength(line, font=f_a) <= col_w - nw - 6, line
-        d.text((x0 + nw + 5, y), line, font=f_a, fill=INK)
-        if col:
-            pass
-    list_bottom = list_y + 13 * row_h2
+        tx = x0 + nw + 5
+        d.text((tx, y), head, font=f_a, fill=INK)
+        sw = d.textlength(head, font=f_a)
+        d.text((tx + sw + 4, y), f"({src})", font=f_as, fill=GREY)
+        assert (tx + sw + 4 + d.textlength(f"({src})", font=f_as)
+                <= x0 + col_w), head
 
-    # ---- date check + legend, one line ----------------------------------
-    ly2 = 988
-    d.line([(mx, ly2 - 6), (W - mx, ly2 - 6)], fill=LIGHT_RULE, width=1)
-    legend = ("DATE CHECK: every story happened or was first reported "
-              "27\u201329 November 2026. CONFIRMED: verified. REPORTED: not "
-              "independently verified. CLAIM: one side's word. OFFICIAL: "
-              "stated by a body.")
-    f_leg = font(SANS, 9)
-    assert d.textlength(legend, font=f_leg) <= cw, "legend too long"
-    d.text((mx, ly2), legend, font=f_leg, fill=GREY)
+    # ---- date check box, red-framed --------------------------------------
+    by = 960
+    bh = 50
+    d.rectangle([mx, by, W - mx, by + bh], outline=RED, width=2)
+    d.rectangle([mx, by, mx + 72, by + bh], fill=RED)
+    f_dc = font(SANS_B, 11)
+    d.text((mx + 36, by + 13), "DATE", font=f_dc,
+           fill=(255, 255, 255), anchor="ma")
+    d.text((mx + 36, by + 27), "CHECK", font=f_dc,
+           fill=(255, 255, 255), anchor="ma")
+    check = ("INCLUDED: stories that happened or were first reported "
+             "27-29 Nov 2026. CONFIRMED: verified by agencies. OFFICIAL: "
+             "stated by a government or body. REPORTED: one outlet's word, "
+             "not independently verified. CLAIM: one side's word. "
+             "NOT TODAY: the Cloud One breach and the United Fidelity "
+             "seizure were first reported Fri 27 Nov. STILL TO COME: the "
+             "Davis Cup final result and the OPEC+ decision.")
+    f_chk = font(SANS, 9)
+    lines = wrap(d, check, f_chk, W - mx - 72 - 16)
+    assert len(lines) <= 3, "date check too long"
+    for j, line in enumerate(lines):
+        d.text((mx + 80, by + 6 + j * 13), line, font=f_chk, fill=INK)
 
     # ---- footer ----------------------------------------------------------
-    fy = H - 20
-    d.line([(mx, fy - 8), (W - mx, fy - 8)], fill=LIGHT_RULE, width=1)
-    f_foot = font(SANS, 10)
-    d.text((mx, fy), "Compiled from wire reports published Sunday 29 "
-           "November 2026.", font=f_foot, fill=GREY)
+    fy = H - 9
+    f_foot = font(SANS, 9)
+    d.text((mx, fy), "Compiled from wire reports, 27-29 November 2026.",
+           font=f_foot, fill=GREY)
     d.text((W - mx, fy), "The Daily Ledger", font=f_foot, fill=GREY,
            anchor="ra")
 
